@@ -1,0 +1,13 @@
+order_id,region,product,units,revenue
+1001,West,Orbit,3,120
+1002,North,Nova,2,110
+1003, South ,Orbit,1,40
+1004,West,Pulse,4,200
+1004,West,Pulse,4,200
+1005,,Nova,3,165
+1006,North,Orbit,5,200
+1007,East,Pulse,2,
+1008,South,Nova,1,55
+1009,West,Orbit,7,280
+1010,East,Pulse,3,150
+1011,North,Nova,4,220
