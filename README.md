@@ -1,3 +1,2 @@
-# Git Remote Practice
-This repository is for practicing Git remote commands.
-This line was added by Bob.
+# DataForge AI
+DataForge AI is an early-stage open-source initiative currently under active development. Its initial focus is making data engineering and software development more accessible to independent developers, students, and small teams. While the project has not yet established a significant user base, my immediate goal is to release a functional MVP, publish comprehensive documentation, and attract early contributors through GitHub.
