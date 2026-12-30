@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>DataForge AI • Studio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #090e19;
+      color: #eef4ff;
+      font: 15px/1.55 system-ui;
+    }
+    main {
+      max-width: 1160px;
+      margin: auto;
+      padding: 22px;
+    }
+    header,
+    nav,
+    .row,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding-bottom: 20px;
+      border-bottom: 1px solid #263247;
+      justify-content: space-between;
+    }
+    strong {
+      font-size: 21px;
+      letter-spacing: -1px;
+    }
+    i {
+      font-style: normal;
+      color: #56eac7;
+    }
+    small,
+    footer,
+    p,
+    label {
+      color: #a9b8d2;
+    }
+    small {
+      font: 12px monospace;
+      letter-spacing: 1px;
+    }
+    button,
+    input,
+    select,
+    .upload {
+      font: inherit;
+      color: inherit;
+      background: #19243a;
+      border: 1px solid #31415c;
+      padding: 9px 15px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    button:hover,
+    .upload:hover {
+      border-color: #58edca;
+    }
+    button:disabled {
+      opacity: 0.45;
+    }
+    button.active,
+    .upload {
+      background: #60efd0;
+      color: #082724;
+      font-weight: 700;
+    }
+    h1 {
+      font-size: clamp(28px, 5vw, 42px);
+      letter-spacing: -1.6px;
+      margin: 26px 0 0;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0 0 14px;
+    }
+    p {
+      margin: 5px 0 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 20px 0;
+    }
+    .panel,
+    article {
+      border: 1px solid #25324b;
+      background: linear-gradient(130deg, #141e32, #101829);
+      border-radius: 16px;
+      padding: 20px;
+      min-width: 0;
+    }
+    article b {
+      display: block;
+      font: 600 30px monospace;
+      margin-top: 8px;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 16px;
+      margin: 16px 0;
+    }
+    label {
+      display: block;
+      margin: 12px 0;
+    }
+    input {
+      accent-color: #60efd0;
+      max-width: 100%;
+    }
+    select {
+      max-width: 100%;
+    }
+    .scroll {
+      overflow: auto;
+      max-height: 355px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+      text-align: left;
+      font: 14px monospace;
+    }
+    td,
+    th {
+      padding: 13px;
+      border-bottom: 1px solid #26334a;
+      max-width: 350px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    th {
+      color: #a7bada;
+      background: #182239;
+      position: sticky;
+      top: 0;
+      cursor: pointer;
+    }
+    meter {
+      accent-color: #60efd0;
+      width: 100%;
+    }
+    .missing,
+    #error {
+      color: #ff9a91;
+    }
+    footer {
+      padding: 20px 0;
+      font-size: 13px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 14px;
+      touch-action: none;
+    }
+    #arena {
+      max-width: 720px;
+      margin: auto;
+    }
+    .row {
+      margin: 12px 0;
+    }
+    .push {
+      margin-left: auto;
+    }
+    #status {
+      color: #60efd0;
+    }
+    @media (max-width: 750px) {
+      .split {
+        grid-template-columns: 1fr;
+      }
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      main {
+        padding: 14px;
+      }
+      article {
+        padding: 13px;
+      }
+      article b {
+        font-size: 23px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <strong><i>◈</i> DataForge <i>AI</i></strong>
+      <nav>
+        <button id="studio" class="active">Data studio</button
+        ><button id="play">▷ Packet Run</button>
+      </nav>
+      <small>● LOCAL SESSION</small>
+    </header>
+    <section id="lab">
+      <h1>Data studio</h1>
+      <p>Inspect a dataset, preview changes and export a clean copy.</p>
+      <div class="row">
+        <button class="upload" id="upload">↑ Import CSV or JSON</button
+        ><input type="file" hidden id="file" accept=".csv,.json" /><button
+          id="sample"
+        >
+          Load demo</button
+        ><span id="source" class="push"></span>
+      </div>
+      <div role="alert" id="error"></div>
+      <div class="grid" id="stats"></div>
+      <div class="split">
+        <div class="panel">
+          <h2>Cleaning pipeline</h2>
+          <label><input id="trim" type="checkbox" /> Trim whitespace</label>
+          <label
+            ><input id="drop" type="checkbox" /> Drop incomplete rows</label
+          >
+          <label
+            >Fill remaining blanks with
+            <input maxlength="40" id="fill" placeholder="Leave empty to skip"
+          /></label>
+          <label
+            ><input id="unique" type="checkbox" /> Remove duplicate rows</label
+          >
+          <button id="reset">Reset changes</button>
+          <p id="status" aria-live="polite"></p>
+        </div>
+        <div class="panel">
+          <h2>Column quality</h2>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Field</th>
+                  <th>Type</th>
+                  <th>Distinct</th>
+                  <th>Complete</th>
+                  <th>Mean</th>
+                </tr>
+              </thead>
+              <tbody id="profile"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="row">
+          <h2>Records</h2>
+          <input
+            id="search"
+            type="search"
+            placeholder="Search rows"
+            aria-label="Search rows"
+          /><button class="push" id="csv">↓ CSV</button
+          ><button id="json">↓ JSON</button
+          ><button id="report">↓ Audit report</button>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead id="head"></thead>
+            <tbody id="body"></tbody>
+          </table>
+        </div>
+        <div class="row">
+          <button id="prev">←</button><span id="page"></span
+          ><button id="next">→</button
+          ><small class="push">EXPORTS INCLUDE ALL CLEANED ROWS</small>
+        </div>
+      </div>
+    </section>
+    <section id="arena" hidden>
+      <h1>Packet Run</h1>
+      <p>
+        Catch mint diamonds. Dodge red bugs. Use ← → or tap a lane. Survive 30
+        seconds with three lives. Press Space to pause.
+      </p>
+      <div class="row">
+        <button id="start" class="active">Start run</button
+        ><button id="pause" disabled>Pause</button
+        ><button id="analyze" disabled>Inspect run data →</button>
+      </div>
+      <canvas
+        id="game"
+        width="720"
+        height="440"
+        aria-label="Five lane packet collection game"
+      ></canvas>
+      <p id="message" role="status">
+        Each packet creates a record you can analyze in Data studio.
+      </p>
+    </section>
+    <footer>
+      DataForge AI · v0.1
+      <span class="push">Runs offline · Refresh clears session data</span>
+    </footer>
+  </main>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const demo = `order_id,region,product,units,revenue
+1001,West,Orbit,3,120
+1002,North,Nova,2,110
+1003, South ,Orbit,1,40
+1004,West,Pulse,4,200
+1004,West,Pulse,4,200
+1005,,Nova,3,165
+1006,North,Orbit,5,200
+1007,East,Pulse,2,
+1008,South,Nova,1,55
+1009,West,Orbit,7,280
+1010,East,Pulse,3,150
+1011,North,Nova,4,220`;
+    function parseCSV(s) {
+      const rows = [];
+      let row = [],
+        field = "",
+        quoted = false,
+        closed = false;
+      for (let i = 0; i < s.length; i++) {
+        const c = s[i];
+        if (quoted) {
+          if (c !== '"') field += c;
+          else if (s[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else {
+            quoted = false;
+            closed = true;
+          }
+        } else if (c === "," || c === "\n" || c === "\r") {
+          row.push(field);
+          field = "";
+          closed = false;
+          if (row.length > 100) throw Error("Maximum 100 columns");
+          if (c !== ",") {
+            if (row.length > 1 || row[0] !== "") rows.push(row);
+            row = [];
+            if (c === "\r" && s[i + 1] === "\n") i++;
+          }
+        } else if (closed)
+          throw Error("Unexpected character after closing quote");
+        else if (c === '"') {
+          if (field) throw Error("Unexpected quote");
+          quoted = true;
+        } else field += c;
+      }
+      if (quoted) throw Error("Unclosed quote");
+      if (field || row.length || closed) rows.push([...row, field]);
+      return rows;
+    }
+    function parseJSON(s) {
+      const data = JSON.parse(s);
+      if (!Array.isArray(data) || !data.length)
+        throw Error("Expected a nonempty array of records");
+      const keys = new Set();
+      for (const item of data) {
+        if (!item || typeof item !== "object" || Array.isArray(item))
+          throw Error("Expected flat objects");
+        for (const [key, v] of Object.entries(item)) {
+          if (v !== null && typeof v === "object")
+            throw Error("Nested data is unsupported");
+          keys.add(key);
+          if (keys.size > 100) throw Error("Maximum 100 columns");
+        }
+      }
+      const cols = [...keys];
+      if (cols.length * data.length > 250000)
+        throw Error("Maximum 250,000 cells");
+      return [
+        cols,
+        ...data.map((o) =>
+          cols.map((k) => (Object.hasOwn(o, k) ? String(o[k] ?? "") : "")),
+        ),
+      ];
+    }
+    let columns,
+      raw,
+      clean,
+      view,
+      profiles,
+      page,
+      sort = -1,
+      dir = 1;
+    function load(rows, name) {
+      const [header, ...records] = rows;
+      if (
+        !header?.length ||
+        header.some((k) => !k.trim()) ||
+        new Set(header).size !== header.length
+      )
+        throw Error("Use unique nonempty headers");
+      if (header.length > 100 || records.length * header.length > 250000)
+        throw Error("Limit of 100 columns and 250,000 cells");
+      const bad = records.findIndex((r) => r.length !== header.length);
+      if (bad >= 0) throw Error("Wrong field count in record " + (bad + 1));
+      columns = header;
+      raw = records;
+      $("source").textContent = name;
+      $("error").textContent = "";
+      sort = -1;
+      $("search").value = "";
+      reset();
+    }
+    function reset() {
+      for (const id of ["trim", "drop", "unique"]) $(id).checked = false;
+      $("fill").value = "";
+      run();
+    }
+    const blank = (v) => !v.trim();
+    const numeric = (v) =>
+      /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(v.trim()) &&
+      Number.isFinite(+v);
+    function run() {
+      const seen = new Set();
+      let duplicates = 0,
+        missing = 0;
+      clean = [];
+      for (const record of raw) {
+        let row = $("trim").checked ? record.map((v) => v.trim()) : record;
+        if ($("drop").checked && row.some(blank)) continue;
+        if ($("fill").value.trim())
+          row = row.map((v) => (blank(v) ? $("fill").value : v));
+        const key = JSON.stringify(row);
+        if (seen.has(key)) {
+          if ($("unique").checked) continue;
+          duplicates++;
+        }
+        seen.add(key);
+        clean.push(row);
+      }
+      profiles = columns.map((field, i) => {
+        const values = clean.map((r) => r[i]).filter((v) => !blank(v));
+        const count = values.length;
+        missing += clean.length - count;
+        const number = count && values.every(numeric);
+        return {
+          field,
+          type: !count ? "Empty" : number ? "Number" : "Text",
+          distinct: new Set(values).size,
+          filled: count,
+          mean: number
+            ? values.reduce((s, v) => s + Number(v) / count, 0)
+            : null,
+        };
+      });
+      $("profile").replaceChildren(
+        ...profiles.map((p) => {
+          const tr = line([
+            p.field,
+            p.type,
+            p.distinct,
+            p.filled + " / " + clean.length,
+            p.mean?.toFixed(2) ?? "—",
+          ]);
+          const bar = document.createElement("meter");
+          bar.max = clean.length || 1;
+          bar.value = p.filled;
+          tr.cells[3].append(document.createElement("br"), bar);
+          return tr;
+        }),
+      );
+      $("stats").innerHTML = ["Rows", "Columns", "Blank cells", "Duplicates"]
+        .map(
+          (name, i) =>
+            "<article><small>" +
+            name.toUpperCase() +
+            "</small><b>" +
+            [clean.length, columns.length, missing, duplicates][
+              i
+            ].toLocaleString() +
+            "</b></article>",
+        )
+        .join("");
+      $("status").textContent =
+        raw.length - clean.length + " of " + raw.length + " rows removed";
+      filter();
+    }
+    function line(values, tag = "td") {
+      const tr = document.createElement("tr");
+      for (const v of values) {
+        const cell = document.createElement(tag);
+        cell.textContent = v;
+        cell.title = v;
+        if (tag === "td" && typeof v === "string" && blank(v)) {
+          cell.textContent = "∅";
+          cell.className = "missing";
+        }
+        tr.append(cell);
+      }
+      return tr;
+    }
+    function filter() {
+      const q = $("search").value.toLowerCase();
+      view = clean.filter(
+        (r) => !q || r.some((v) => v.toLowerCase().includes(q)),
+      );
+      if (sort >= 0)
+        view.sort(
+          (a, b) =>
+            dir *
+            (profiles[sort].type === "Number"
+              ? +a[sort] - b[sort]
+              : a[sort].localeCompare(b[sort])),
+        );
+      page = 0;
+      render();
+    }
+    function render() {
+      const tr = line(
+        columns.map(
+          (k, i) => k + (i === sort ? (dir === 1 ? " ↑" : " ↓") : ""),
+        ),
+        "th",
+      );
+      Array.from(tr.cells).forEach((c, i) => {
+        c.onclick = () => {
+          dir = sort === i ? -dir : 1;
+          sort = i;
+          filter();
+        };
+      });
+      $("head").replaceChildren(tr);
+      $("body").replaceChildren(
+        ...view.slice(page * 25, page * 25 + 25).map((r) => line(r)),
+      );
+      $("page").textContent =
+        "Page " +
+        (page + 1) +
+        " of " +
+        Math.max(1, Math.ceil(view.length / 25)) +
+        " · " +
+        view.length +
+        " matches";
+      $("prev").disabled = !page;
+      $("next").disabled = (page + 1) * 25 >= view.length;
+    }
+    $("prev").onclick = () => {
+      page--;
+      render();
+    };
+    $("next").onclick = () => {
+      page++;
+      render();
+    };
+    $("search").oninput = filter;
+    for (const id of ["trim", "drop", "fill", "unique"]) $(id).oninput = run;
+    $("reset").onclick = reset;
+    $("upload").onclick = () => $("file").click();
+    $("file").onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        if (f.size > 2000000) throw Error("Maximum file size is 2 MB");
+        const s = (await f.text()).replace(/^\uFEFF/, "");
+        load(/\.json$/i.test(f.name) ? parseJSON(s) : parseCSV(s), f.name);
+      } catch (err) {
+        $("error").textContent = "Import failed. " + err.message;
+      }
+      e.target.value = "";
+    };
+    function download(name, data) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([data], { type: "application/octet-stream" }),
+      );
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
+    function quote(v) {
+      if (/^[\s\x00-\x1f]*[=+@-]/.test(v) && !numeric(v)) v = "'" + v;
+      return '"' + v.replaceAll('"', '""') + '"';
+    }
+    $("csv").onclick = () =>
+      download(
+        "clean.csv",
+        [columns, ...clean].map((r) => r.map(quote).join(",")).join("\r\n"),
+      );
+    $("json").onclick = () =>
+      download(
+        "clean.json",
+        JSON.stringify(
+          clean.map((r) =>
+            Object.fromEntries(columns.map((k, i) => [k, r[i]])),
+          ),
+          null,
+          2,
+        ),
+      );
+    $("report").onclick = () =>
+      download(
+        "audit.json",
+        JSON.stringify(
+          {
+            source: $("source").textContent,
+            input: raw.length,
+            output: clean.length,
+            trim: $("trim").checked,
+            drop: $("drop").checked,
+            fill: $("fill").value,
+            deduplicate: $("unique").checked,
+            profiles,
+          },
+          null,
+          2,
+        ),
+      );
+    $("sample").onclick = () => load(parseCSV(demo), "orders.csv · demo");
+    $("sample").click();
+    // Game simulation uses elapsed time and a fixed collision line.
+    const canvas = $("game"),
+      ctx = canvas.getContext("2d");
+    let lane = 2,
+      score = 0,
+      lives = 3,
+      time = 0,
+      next = 0,
+      last = 0,
+      playing = false,
+      paused = false,
+      packets = [],
+      events = [];
+    const x = (i) => 120 + 120 * i;
+    function draw() {
+      const g = ctx.createLinearGradient(0, 0, 720, 440);
+      g.addColorStop(0, "#162451");
+      g.addColorStop(1, "#240f36");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 720, 440);
+      ctx.fillStyle = "#63ffda14";
+      ctx.fillRect(x(lane) - 60, 50, 120, 390);
+      for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = "#ffffff22";
+        ctx.fillRect(60 + i * 120, 50, 1, 390);
+      }
+      for (let i = 0; i < 85; i++) {
+        ctx.fillStyle = "#ffffff55";
+        ctx.fillRect(
+          60 + ((i * 73) % 600),
+          50 + ((i * 97 + time * 45) % 390),
+          2,
+          2,
+        );
+      }
+      ctx.textAlign = "center";
+      ctx.font = "bold 20px monospace";
+      ctx.fillStyle = "#fff";
+      ctx.fillText("SCORE " + score, 120, 32);
+      ctx.fillText(Math.ceil(30 - time) + "s", 360, 32);
+      ctx.fillStyle = "#ff829e";
+      ctx.fillText("♥ ".repeat(lives), 600, 32);
+      for (const p of packets) {
+        ctx.save();
+        ctx.translate(x(p.lane), p.y);
+        ctx.fillStyle = ctx.shadowColor = p.bug ? "#ff547e" : "#5affe1";
+        ctx.shadowBlur = 18;
+        if (!p.bug) ctx.rotate(Math.PI / 4);
+        ctx.fillRect(-15, -15, 30, 30);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#10192c";
+        ctx.fillText(p.bug ? "×" : "•", 0, 7);
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.translate(x(lane), 375);
+      ctx.fillStyle = "#6fffe1";
+      ctx.beginPath();
+      ctx.moveTo(0, -29);
+      ctx.lineTo(32, 20);
+      ctx.lineTo(0, 10);
+      ctx.lineTo(-32, 20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(-4, 16, 8, 12 + Math.sin(time * 30) * 5);
+      ctx.restore();
+      if (paused || !playing) {
+        ctx.fillStyle = "#090e19db";
+        ctx.fillRect(0, 167, 720, 90);
+        ctx.fillStyle = "white";
+        ctx.font = "bold 32px monospace";
+        ctx.fillText(
+          paused
+            ? "PAUSED"
+            : time
+              ? lives
+                ? "RUN COMPLETE"
+                : "SIGNAL LOST"
+              : "PACKET RUN",
+          360,
+          222,
+        );
+      }
+    }
+    function frame(now) {
+      if (!playing || paused) return;
+      const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+      last = now;
+      time = Math.min(30, time + dt);
+      if (time >= next && time < 28.5) {
+        packets.push({
+          lane: Math.floor(Math.random() * 5),
+          bug: Math.random() < 0.32,
+          y: 65,
+        });
+        next = time + 0.78 - time * 0.012;
+      }
+      for (const p of packets) {
+        p.y += dt * (220 + time * 5);
+        if (p.y >= 375) {
+          const hit = lane === p.lane;
+          if (hit) {
+            if (p.bug) lives--;
+            else score += 10;
+          }
+          events.push({
+            second: time.toFixed(2),
+            lane: p.lane + 1,
+            packet: p.bug ? "bug" : "data",
+            result: hit
+              ? p.bug
+                ? "damage"
+                : "caught"
+              : p.bug
+                ? "avoided"
+                : "missed",
+            score,
+            lives,
+          });
+        }
+      }
+      packets = packets.filter((p) => p.y < 375);
+      if (time >= 30 || !lives) {
+        playing = false;
+        $("start").disabled = false;
+        $("pause").disabled = true;
+        $("analyze").disabled = false;
+        $("message").textContent =
+          events.length +
+          " events recorded. Inspect run data replaces the current studio dataset.";
+      } else frameID = requestAnimationFrame(frame);
+      draw();
+    }
+    $("start").onclick = () => {
+      if (playing && !paused) return;
+      lane = 2;
+      score = time = next = 0;
+      lives = 3;
+      events = [];
+      packets = [];
+      playing = true;
+      paused = false;
+      $("start").textContent = "Restart";
+      $("start").disabled = true;
+      $("pause").disabled = false;
+      $("pause").textContent = "Pause";
+      $("analyze").disabled = true;
+      $("message").textContent = "Catch diamonds for 10 points each.";
+      last = performance.now();
+      frameID = requestAnimationFrame(frame);
+    };
+    let frameID;
+    $("pause").onclick = () => {
+      if (!playing) return;
+      cancelAnimationFrame(frameID);
+      paused = !paused;
+      $("pause").textContent = paused ? "Resume" : "Pause";
+      $("start").disabled = !paused;
+      if (!paused) {
+        last = performance.now();
+        frameID = requestAnimationFrame(frame);
+      }
+      draw();
+    };
+    function showGame(on) {
+      if (!on && playing && !paused) $("pause").click();
+      $("arena").hidden = !on;
+      $("lab").hidden = on;
+      $("play").classList.toggle("active", on);
+      $("studio").classList.toggle("active", !on);
+    }
+    $("play").onclick = () => showGame(true);
+    $("studio").onclick = () => showGame(false);
+    $("analyze").onclick = () => {
+      load(parseJSON(JSON.stringify(events)), "Packet Run · session");
+      showGame(false);
+    };
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && playing && !paused) $("pause").click();
+    });
+    document.addEventListener("keydown", (e) => {
+      if ($("arena").hidden || !playing) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (!e.repeat) $("pause").click();
+      }
+      if (!paused && e.key === "ArrowLeft") lane = Math.max(0, lane - 1);
+      if (!paused && e.key === "ArrowRight") lane = Math.min(4, lane + 1);
+    });
+    canvas.onpointerdown = (e) => {
+      if (playing && !paused)
+        lane = Math.max(
+          0,
+          Math.min(
+            4,
+            Math.floor(((e.offsetX * 720) / canvas.clientWidth - 60) / 120),
+          ),
+        );
+    };
+    draw();
+  </script>
+</html>
